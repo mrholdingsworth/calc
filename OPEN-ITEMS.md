@@ -65,6 +65,16 @@ deliberately.*
 
 ## Decided / done
 
+### 2026-11-30 — 2.0, Allocation on the collapsed position row (V2-PLAN 54)
+
+- **Allocation column** after Last: the position's value at the mark over its own account's AUM, the
+  same definition the Allocation tile sums. Amber past the max allocation by more than the
+  fuzziness. A switch in Show on screen › Portfolio rows, on by default. A group trade's header row
+  shows a dash (its accounts' AUMs differ); each account's row has its own.
+- On the real book: 6.6%, matching the tile with one position open.
+- `v2-checks.js`: `rowAllocation`, including the band between max and max plus fuzziness. 554/554,
+  twice in one page; three deliberate breaks, each caught.
+
 ### 2026-11-17 — 2.0, rolling window setting, click-to-open panels, period presets and custom range (V2-PLAN 53)
 
 - **Rolling window** is a statistics definition (Settings › Statistics definitions, default 10,

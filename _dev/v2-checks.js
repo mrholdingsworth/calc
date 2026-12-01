@@ -1499,6 +1499,26 @@ const CASES = {
     root.ui.period = "all"; delete root.ui.periodFrom; delete root.ui.periodTo;
   },
 
+  /* Allocation on the collapsed row: value at the mark over the account's AUM, amber past max plus
+     fuzziness. AUM 100,000 less the 200 the stop gives back = 99,800; 100 x 55 = 5,500 = 5.51%. */
+  rowAllocation(){
+    const t = trade({last:55, events:[ev("entry",{qty:100, price:50, stop:48})]});
+    book([t], {initialCapital:100000});
+    root.tab = "portfolio"; render();
+    const cell = () => document.querySelector("#pane-portfolio .prow .v-pr-alloc span");
+    check("a Portfolio rows column, shown by default", [isShown("pr-alloc"), !!document.querySelector("#pane-portfolio th.v-pr-alloc")], [true, true]);
+    root.tab = "settings"; render();
+    check("switchable in Show on screen", !!$("showList").querySelector('input[data-show="pr-alloc"]'), true);
+    root.tab = "portfolio"; render();
+    check("value at the mark over AUM", cell().textContent, "5.5%");
+    Object.assign(root.portfolios.Trading.settings, {maxAllocOn:true, maxAlloc:5, fuzz:10}); render();
+    check("amber past a 5% max plus 10% fuzziness (5.5%)", cell().style.color, "var(--amber)");
+    root.portfolios.Trading.settings.maxAlloc = 5.2; render();
+    check("over the max but inside the fuzziness (5.72%), plain", cell().style.color, "");
+    root.portfolios.Trading.settings.maxAlloc = 6; render();
+    check("inside it, plain", cell().style.color, "");
+  },
+
   /* Small things that each broke once. */
   misc(){
     book();

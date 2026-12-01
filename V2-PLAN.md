@@ -427,6 +427,9 @@ leftovers).
 53. **The rolling window is a setting; a panel opens on a click anywhere but a mark; the period
     adds Month and Week to date and a Custom From-To range** (ui.periodFrom / periodTo).
 
+54. **Allocation is a column on the collapsed position row** (Show on screen, on by default):
+    value at the mark over the account's AUM, amber past max plus fuzziness.
+
 ### Still open (2026-11-04)
 
 - **Kept open by Steve:** the themes scanning notebook; the rules panel.

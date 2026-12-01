@@ -834,7 +834,7 @@ const UI_DEFAULT = { hideValues:false, colourGrade:true, stopCount:1, hidden:{},
    The store keeps only what is hidden, so anything added later shows until someone hides it.
    Never listed: a position's identity, its share count, the prices acted on, and the actions. */
 const SHOWABLE = [
-  ["Portfolio rows", [["pr-avg","Avg"],["pr-last","Last"],["pr-stop","Stop"],["pr-initr","Initial R"],
+  ["Portfolio rows", [["pr-avg","Avg"],["pr-last","Last"],["pr-alloc","Allocation"],["pr-stop","Stop"],["pr-initr","Initial R"],
     ["pr-car","Cash at risk"],["pr-heat","Open heat"],["pr-pl","P/L"]]],
   ["Portfolio expanded row", [["pd-entry","Entry"],["pd-istop","Initial stop"],["pd-alloc","Allocation"],
     ["pd-real","Realized"],["pd-unreal","Unrealized"],["pd-eqpl","Equity P/L"],["pd-seq","Sequence"],
@@ -3109,6 +3109,7 @@ function positionRow(t, acct, showAcct){
       '<td class="num">'+fmtQ(d.Q)+'</td>' +
       '<td class="num v-pr-avg">'+fmtP(d.avg)+'</td>' +
       '<td class="num v-pr-last">'+fmtP(t.last)+'<div class="sub">'+fmt$(f.value)+markAgeHtml(t)+'</div></td>' +
+      '<td class="num v-pr-alloc">'+allocCell(t, f, acct)+'</td>' +
       '<td class="num v-pr-stop">'+(d.stops.length===0
           ? '<span style="color:var(--amber)">none</span>'
           : d.stops.length===1 ? fmtP(d.stop) : d.stops.length+' stops')+
@@ -3223,13 +3224,23 @@ function renderPortfolio(){
 
   box.innerHTML = '<table class="poslist"><thead><tr>' +
     '<th>Position</th>' + (showAcct ? '<th>Account</th>' : "") +
-    '<th class="num">Shares</th><th class="num v-pr-avg">Avg</th><th class="num v-pr-last">Last</th><th class="num v-pr-stop">Stop</th>' +
+    '<th class="num">Shares</th><th class="num v-pr-avg">Avg</th><th class="num v-pr-last">Last</th><th class="num v-pr-alloc">Allocation</th><th class="num v-pr-stop">Stop</th>' +
     '<th class="num v-pr-initr">Initial R</th><th class="num v-pr-car">Cash at risk</th><th class="num v-pr-heat">Open heat</th>' +
     '<th class="num v-pr-pl">P/L</th><th></th>' +
     '</tr></thead>' + body.join("") + '</table>';
   applyTips(box);                     // toggling a row repaints this without a full render
 }
 
+// A position's value at the mark as a share of its own account's AUM -- what the Allocation tile sums.
+// Amber past the max allocation by more than the fuzziness, like every allocation flag.
+function allocCell(t, f, acct){
+  const eq = aumOf(acct);
+  if(!(eq > 0)) return "&mdash;";
+  const pct = Math.abs(f.value)/eq*100, rule = settingsFor(acct), fz = Math.max(0, rule.fuzz||0)/100;
+  const over = !!(rule.maxAllocOn && pct > rule.maxAlloc*(1+fz) + 1e-9);
+  return '<span'+(over ? ' style="color:var(--amber)"' : '')+'>'+pct.toFixed(1)+'%</span>';
+}
+// A group trade's header: the legs summed. Allocation is per account, so it has no total here.
 function groupHeaderRow(gid, run, showAcct){
   const first = run[0].t;
   const f = run.map(x=>posFacts(x.t));
@@ -3246,6 +3257,7 @@ function groupHeaderRow(gid, run, showAcct){
       '<td class="num">'+fmtQ(totQ)+'</td>' +
       '<td class="num v-pr-avg">'+(totQ>0?fmtP(cost/totQ):"&mdash;")+'</td>' +
       '<td class="num v-pr-last">'+fmtP(first.last)+'</td>' +
+      '<td class="num v-pr-alloc">&mdash;</td>' +
       '<td class="num v-pr-stop">'+(f[0].d.stop!=null?fmtP(f[0].d.stop):"&mdash;")+'</td>' +
       '<td class="num v-pr-initr">&mdash;</td>' +
       '<td class="num v-pr-car">'+fmt$(totRisk)+'</td>' +
